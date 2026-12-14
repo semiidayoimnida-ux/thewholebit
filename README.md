@@ -29,6 +29,53 @@ and the bundled [7-Zip WASM](https://github.com/sonictruth/7zip.js) build for
 
 Tested with Python 3.14, requires Python 3.10+ and an internet connection.
 
+## UI tour
+
+Every screen works in both dark and light mode. Click any screenshot to open it
+at full size.
+
+### Home
+
+| Dark | Light |
+|:---:|:---:|
+| [![Home screen in dark mode](docs/screenshots/home-dark.png)](docs/screenshots/home-dark.png) | [![Home screen in light mode](docs/screenshots/home-light.png)](docs/screenshots/home-light.png) |
+
+### TMail
+
+| Dark | Light |
+|:---:|:---:|
+| [![TMail in dark mode](docs/screenshots/tmail-dark.png)](docs/screenshots/tmail-dark.png) | [![TMail in light mode](docs/screenshots/tmail-light.png)](docs/screenshots/tmail-light.png) |
+
+### QR generator
+
+| Dark | Light |
+|:---:|:---:|
+| [![QR generator in dark mode](docs/screenshots/qr-generator-dark.png)](docs/screenshots/qr-generator-dark.png) | [![QR generator in light mode](docs/screenshots/qr-generator-light.png)](docs/screenshots/qr-generator-light.png) |
+
+### QR scanner
+
+| Dark | Light |
+|:---:|:---:|
+| [![QR scanner in dark mode](docs/screenshots/qr-scanner-dark.png)](docs/screenshots/qr-scanner-dark.png) | [![QR scanner in light mode](docs/screenshots/qr-scanner-light.png)](docs/screenshots/qr-scanner-light.png) |
+
+### ZipIt — create archive
+
+| Dark | Light |
+|:---:|:---:|
+| [![ZipIt create view in dark mode](docs/screenshots/zipit-create-dark.png)](docs/screenshots/zipit-create-dark.png) | [![ZipIt create view in light mode](docs/screenshots/zipit-create-light.png)](docs/screenshots/zipit-create-light.png) |
+
+### ZipIt — open archive
+
+| Dark | Light |
+|:---:|:---:|
+| [![ZipIt open view in dark mode](docs/screenshots/zipit-open-dark.png)](docs/screenshots/zipit-open-dark.png) | [![ZipIt open view in light mode](docs/screenshots/zipit-open-light.png)](docs/screenshots/zipit-open-light.png) |
+
+### PVault
+
+| Dark | Light |
+|:---:|:---:|
+| [![PVault in dark mode](docs/screenshots/pvault-dark.png)](docs/screenshots/pvault-dark.png) | [![PVault in light mode](docs/screenshots/pvault-light.png)](docs/screenshots/pvault-light.png) |
+
 ## Quick start
 
 The app runs on Linux, macOS and Windows with Python 3.10 or newer.
