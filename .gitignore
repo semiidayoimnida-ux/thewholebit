@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated demo files
+demo-output/
+
+# Local environment and editor files
+.env
+.DS_Store
+.idea/
+.vscode/
+*.log

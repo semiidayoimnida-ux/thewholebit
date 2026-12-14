@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>TWB | (Multi-tool)</title>
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('twb-theme'); } catch (error) { theme = null; }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+          ? 'light'
+          : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="icon" id="favicon" type="image/png" href="/static/icons/home.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="Workspace">
+      <button class="rail-tab rail-home" id="tab-home" type="button" data-view="home"
+              aria-label="Home" title="Home">
+        <span class="icon icon-home rail-icon" aria-hidden="true"></span>
+      </button>
+      <nav class="rail-tabs" aria-label="Sections">
+        <button class="rail-tab is-active" id="tab-mail" type="button" data-view="mail"
+                aria-label="TMail" title="TMail">
+          <span class="icon icon-mail rail-icon" aria-hidden="true"></span>
+          <span class="rail-label">TMail</span>
+        </button>
+        <button class="rail-tab" id="tab-qr" type="button" data-view="qr"
+                aria-label="QR tools" title="QR tools">
+          <span class="icon icon-qr rail-icon" aria-hidden="true"></span>
+          <span class="rail-label">QR</span>
+        </button>
+        <button class="rail-tab" id="tab-zip" type="button" data-view="zip"
+                aria-label="ZipIt" title="ZipIt">
+          <span class="icon icon-zip rail-icon" aria-hidden="true"></span>
+          <span class="rail-label">ZipIt</span>
+        </button>
+        <button class="rail-tab" id="tab-vault" type="button" data-view="vault"
+                aria-label="Password Vault" title="Password Vault">
+          <span class="icon icon-padlock rail-icon" aria-hidden="true"></span>
+          <span class="rail-label">PVault</span>
+        </button>
+      </nav>
+      <div class="rail-footer">
+        <button class="rail-tab rail-theme" id="theme-toggle" type="button"
+                aria-label="Switch to light mode" title="Switch to light mode">
+          <span class="theme-glyph" id="theme-glyph" aria-hidden="true">☼</span>
+          <span class="rail-label" id="theme-label">Light</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar" id="topbar">
+        <div class="brand">
+          <div>
+            <h1 id="page-title">TMail</h1>
+            <p id="page-subtitle">temporary email</p>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="view home-view" id="view-home" aria-label="Home" hidden>
+          <div class="home-blank">
+            <h1>The Whole Bit</h1>
+            <p class="home-slogan">A tool of many</p>
+          </div>
+        </section>
+
+        <section class="view" id="view-mail" aria-label="TMail">
+          <div class="mail-shell">
+            <div class="mail-toolbar">
+              <div class="account-bar" id="account-bar" hidden>
+                <button class="address" id="copy-address" type="button" title="Copy this address">
+                  <span id="address-text"></span>
+                  <span class="copy-hint">copy</span>
+                </button>
+                <select id="account-select" aria-label="Switch inbox" title="Switch inbox"></select>
+              </div>
+              <p class="account-empty" id="account-empty">Create one to start</p>
+
+              <div class="account-actions" id="account-actions" hidden>
+                <button class="btn ghost" id="refresh-btn" type="button" title="Check for new mail">Refresh</button>
+                <button class="btn" id="new-inbox-btn" type="button">New inbox</button>
+                <button class="btn danger" id="delete-inbox-btn" type="button">Delete inbox</button>
+              </div>
+            </div>
+
+            <div class="app">
+              <section class="inbox-pane" aria-label="Inbox">
+                <div class="pane-head">
+                  <h2>Inbox</h2>
+                  <span class="badge" id="message-count">0</span>
+                </div>
+                <div class="list-status" id="list-status">Loading…</div>
+                <ul class="message-list" id="message-list"></ul>
+              </section>
+
+              <section class="reader-pane" id="reader" aria-label="Message">
+                <div class="empty-state" id="empty-state">
+                  <img class="empty-illustration" id="empty-illustration"
+                       src="/static/icons/empty-inbox.png" alt=""
+                       width="512" height="512" hidden>
+                  <div class="empty-icon icon icon-mail" id="empty-icon" aria-hidden="true"></div>
+                  <h2 id="empty-title">No inbox yet</h2>
+                  <p id="empty-text">Create a disposable address to start receiving mail.</p>
+                  <button class="btn" id="empty-action" type="button">Create inbox</button>
+                </div>
+
+                <article class="message" id="message-view" hidden>
+                  <div class="message-head">
+                    <div class="message-title">
+                      <h2 id="msg-subject"></h2>
+                      <p class="sender" id="msg-sender"></p>
+                    </div>
+                    <div class="message-tools">
+                      <button class="btn ghost small" id="toggle-images" type="button" hidden>Load images</button>
+                      <button class="btn danger small" id="delete-btn" type="button">Delete</button>
+                    </div>
+                  </div>
+
+                  <dl class="meta" id="msg-meta"></dl>
+
+                  <div class="body-wrap" id="body-wrap"></div>
+
+                  <div class="attachments" id="attachments" hidden>
+                    <h3>Attachments</h3>
+                    <div class="attachment-list" id="attachment-list"></div>
+                  </div>
+                </article>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-qr" aria-label="QR tools" hidden>
+          <div class="qr-shell">
+            <div class="qr-tabs" role="tablist" aria-label="QR tools">
+              <button class="qr-tab is-active" id="qr-pane-generator-btn" type="button"
+                      data-qr-pane="generator" role="tab" aria-selected="true">
+                <span class="icon icon-qr" aria-hidden="true"></span>
+                <span>QR generator</span>
+              </button>
+              <button class="qr-tab" id="qr-pane-scanner-btn" type="button"
+                      data-qr-pane="scanner" role="tab" aria-selected="false">
+                <span class="icon icon-scan" aria-hidden="true"></span>
+                <span>QR scanner</span>
+              </button>
+            </div>
+
+            <div class="qr-pane" id="qr-pane-generator">
+              <form class="qr-workspace" id="qr-form" autocomplete="off">
+                <section class="qr-panel qr-content-panel" aria-label="QR content">
+                  <div class="pane-head">
+                    <h2>Content</h2>
+                    <span class="badge" id="qr-content-badge">url</span>
+                  </div>
+
+                  <div class="qr-content-tabs" role="tablist" aria-label="Content type">
+                    <button class="qr-content-tab is-active" type="button" role="tab"
+                            aria-selected="true" data-qr-content="url">URL</button>
+                    <button class="qr-content-tab" type="button" role="tab"
+                            aria-selected="false" data-qr-content="text">Text</button>
+                    <button class="qr-content-tab" type="button" role="tab"
+                            aria-selected="false" data-qr-content="email">Email</button>
+                    <button class="qr-content-tab" type="button" role="tab"
+                            aria-selected="false" data-qr-content="wifi">WiFi</button>
+                    <button class="qr-content-tab qr-more-tab" type="button" role="tab"
+                            aria-selected="false" id="qr-more-btn">
+                      More <span aria-hidden="true">⌄</span>
+                    </button>
+                  </div>
+
+                  <div class="qr-content-body">
+                    <div class="notice" id="qr-unavailable" hidden>
+                      <strong>python-qrcode is not installed.</strong>
+                      <span>Run <code>python3 -m pip install --user -r requirements.txt</code> and restart the app.</span>
+                    </div>
+
+                    <div class="qr-type-fields" data-qr-type="url">
+                      <label for="qr-url">Website URL</label>
+                      <input id="qr-url" type="text" inputmode="url" maxlength="2048"
+                             placeholder="example.com" spellcheck="false">
+                    </div>
+
+                    <div class="qr-type-fields" data-qr-type="text" hidden>
+                      <label for="qr-text">Text</label>
+                      <textarea id="qr-text" rows="5" maxlength="2048" spellcheck="false"
+                                placeholder="Type any text, a coupon code, a message…"></textarea>
+                    </div>
+
+                    <div class="qr-type-fields" data-qr-type="email" hidden>
+                      <label for="qr-email-to">Send to</label>
+                      <input id="qr-email-to" type="email" maxlength="320"
+                             placeholder="hello@example.com" spellcheck="false">
+                      <label for="qr-email-subject">Subject <span class="optional">(optional)</span></label>
+                      <input id="qr-email-subject" type="text" maxlength="200" placeholder="Hello">
+                      <label for="qr-email-body">Message <span class="optional">(optional)</span></label>
+                      <textarea id="qr-email-body" rows="3" maxlength="1000"
+                                placeholder="Write a short message…"></textarea>
+                    </div>
+
+                    <div class="qr-type-fields" data-qr-type="wifi" hidden>
+                      <label for="qr-wifi-ssid">Network name</label>
+                      <input id="qr-wifi-ssid" type="text" maxlength="100" placeholder="MyNetwork">
+                      <label for="qr-wifi-password">Password <span class="optional">(optional)</span></label>
+                      <input id="qr-wifi-password" type="text" maxlength="200" placeholder="my-password">
+                      <div class="qr-two-col">
+                        <label for="qr-wifi-security">Security
+                          <select id="qr-wifi-security">
+                            <option value="WPA" selected>WPA / WPA2</option>
+                            <option value="WEP">WEP</option>
+                            <option value="nopass">None</option>
+                          </select>
+                        </label>
+                        <label class="qr-check" for="qr-wifi-hidden">
+                          <input id="qr-wifi-hidden" type="checkbox">
+                          <span>Hidden network</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="qr-type-fields" data-qr-type="phone" hidden>
+                      <label for="qr-phone">Phone number</label>
+                      <input id="qr-phone" type="tel" maxlength="60" placeholder="+1 555 010 0100">
+                      <p class="hint">Scanning offers to call this number.</p>
+                    </div>
+
+                    <div class="qr-type-fields" data-qr-type="sms" hidden>
+                      <label for="qr-sms-phone">Phone number</label>
+                      <input id="qr-sms-phone" type="tel" maxlength="60" placeholder="+1 555 010 0100">
+                      <label for="qr-sms-message">Message <span class="optional">(optional)</span></label>
+                      <textarea id="qr-sms-message" rows="3" maxlength="500"
+                                placeholder="Pre-filled text message…"></textarea>
+                    </div>
+
+                    <div class="qr-type-fields" data-qr-type="location" hidden>
+                      <div class="qr-two-col">
+                        <label for="qr-location-lat">Latitude
+                          <input id="qr-location-lat" type="number" step="any" min="-90" max="90"
+                                 placeholder="51.5074">
+                        </label>
+                        <label for="qr-location-lng">Longitude
+                          <input id="qr-location-lng" type="number" step="any" min="-180" max="180"
+                                 placeholder="-0.1278">
+                        </label>
+                      </div>
+                      <p class="hint">Decimal degrees. Scanning opens the point in a maps app.</p>
+                    </div>
+
+                    <div class="qr-type-fields" data-qr-type="event" hidden>
+                      <label for="qr-event-title">Event title</label>
+                      <input id="qr-event-title" type="text" maxlength="120" placeholder="Team lunch">
+                      <label for="qr-event-location">Location <span class="optional">(optional)</span></label>
+                      <input id="qr-event-location" type="text" maxlength="160" placeholder="The Kitchen">
+                      <div class="qr-two-col">
+                        <label for="qr-event-start">Starts
+                          <input id="qr-event-start" type="datetime-local">
+                        </label>
+                        <label for="qr-event-end">Ends
+                          <input id="qr-event-end" type="datetime-local">
+                        </label>
+                      </div>
+                      <label for="qr-event-description">Description <span class="optional">(optional)</span></label>
+                      <textarea id="qr-event-description" rows="3" maxlength="500"
+                                placeholder="Add details…"></textarea>
+                    </div>
+
+                    <p class="qr-error" id="qr-error" role="alert" hidden></p>
+
+                    <p class="hint qr-content-tip" id="qr-content-tip">
+                      A website link is the most common QR code.
+                    </p>
+                  </div>
+                </section>
+
+                <aside class="qr-panel qr-design-panel" aria-label="QR design">
+                  <div class="pane-head">
+                    <h2>Design</h2>
+                    <span class="badge">studio</span>
+                  </div>
+
+                  <div class="qr-design-tabs" role="tablist" aria-label="Design options">
+                    <button class="qr-design-tab is-active" type="button" role="tab"
+                            aria-selected="true" data-qr-design="style">Style</button>
+                    <button class="qr-design-tab" type="button" role="tab"
+                            aria-selected="false" data-qr-design="frame">Frame</button>
+                    <button class="qr-design-tab" type="button" role="tab"
+                            aria-selected="false" data-qr-design="logo">Logo</button>
+                    <button class="qr-design-tab" type="button" role="tab"
+                            aria-selected="false" data-qr-design="colors">Colors</button>
+                  </div>
+
+                  <div class="qr-design-body">
+                    <div class="qr-design-pane" data-qr-design-pane="style">
+                      <h3>Pattern</h3>
+                      <div class="qr-pattern-grid" id="qr-pattern-grid" role="group" aria-label="Module pattern">
+                        <button class="qr-pattern is-active" type="button" data-qr-pattern="square" aria-pressed="true">
+                          <svg class="qr-swatch" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9.5" y="2" width="5" height="5"/><rect x="17" y="2" width="5" height="5"/><rect x="2" y="9.5" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/><rect x="17" y="9.5" width="5" height="5"/><rect x="2" y="17" width="5" height="5"/><rect x="9.5" y="17" width="5" height="5"/><rect x="17" y="17" width="5" height="5"/></svg>
+                          <span>Square</span>
+                        </button>
+                        <button class="qr-pattern" type="button" data-qr-pattern="dots" aria-pressed="false">
+                          <svg class="qr-swatch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.5" cy="4.5" r="2.7"/><circle cx="12" cy="4.5" r="2.7"/><circle cx="19.5" cy="4.5" r="2.7"/><circle cx="4.5" cy="12" r="2.7"/><circle cx="12" cy="12" r="2.7"/><circle cx="19.5" cy="12" r="2.7"/><circle cx="4.5" cy="19.5" r="2.7"/><circle cx="12" cy="19.5" r="2.7"/><circle cx="19.5" cy="19.5" r="2.7"/></svg>
+                          <span>Dots</span>
+                        </button>
+                        <button class="qr-pattern" type="button" data-qr-pattern="small-squares" aria-pressed="false">
+                          <svg class="qr-swatch" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="3.4" height="3.4"/><rect x="10.3" y="3" width="3.4" height="3.4"/><rect x="17.6" y="3" width="3.4" height="3.4"/><rect x="3" y="10.3" width="3.4" height="3.4"/><rect x="10.3" y="10.3" width="3.4" height="3.4"/><rect x="17.6" y="10.3" width="3.4" height="3.4"/><rect x="3" y="17.6" width="3.4" height="3.4"/><rect x="10.3" y="17.6" width="3.4" height="3.4"/><rect x="17.6" y="17.6" width="3.4" height="3.4"/></svg>
+                          <span>Small squares</span>
+                        </button>
+                        <button class="qr-pattern" type="button" data-qr-pattern="two-size-dots" aria-pressed="false">
+                          <svg class="qr-swatch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.5" cy="4.5" r="2.2"/><circle cx="12" cy="4.5" r="3.1"/><circle cx="19.5" cy="4.5" r="2.2"/><circle cx="4.5" cy="12" r="3.1"/><circle cx="12" cy="12" r="2.2"/><circle cx="19.5" cy="12" r="3.1"/><circle cx="4.5" cy="19.5" r="2.2"/><circle cx="12" cy="19.5" r="3.1"/><circle cx="19.5" cy="19.5" r="2.2"/></svg>
+                          <span>Two-size dots</span>
+                        </button>
+                        <button class="qr-pattern" type="button" data-qr-pattern="smooth-square" aria-pressed="false">
+                          <svg class="qr-swatch" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.5"/><rect x="9.5" y="2" width="5" height="5" rx="1.5"/><rect x="17" y="2" width="5" height="5" rx="1.5"/><rect x="2" y="9.5" width="5" height="5" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.5"/><rect x="17" y="9.5" width="5" height="5" rx="1.5"/><rect x="2" y="17" width="5" height="5" rx="1.5"/><rect x="9.5" y="17" width="5" height="5" rx="1.5"/><rect x="17" y="17" width="5" height="5" rx="1.5"/></svg>
+                          <span>Smooth square</span>
+                        </button>
+                        <button class="qr-pattern" type="button" data-qr-pattern="horizontal-pills" aria-pressed="false">
+                          <svg class="qr-swatch" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="3.5" width="22" height="4.4" rx="2.2"/><rect x="1" y="9.8" width="22" height="4.4" rx="2.2"/><rect x="1" y="16.1" width="22" height="4.4" rx="2.2"/></svg>
+                          <span>Horizontal pills</span>
+                        </button>
+                        <button class="qr-pattern" type="button" data-qr-pattern="vertical-pills" aria-pressed="false">
+                          <svg class="qr-swatch" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="1" width="4.4" height="22" rx="2.2"/><rect x="9.8" y="1" width="4.4" height="22" rx="2.2"/><rect x="16.1" y="1" width="4.4" height="22" rx="2.2"/></svg>
+                          <span>Vertical pills</span>
+                        </button>
+                        <button class="qr-pattern" type="button" data-qr-pattern="horizontal-bars" aria-pressed="false">
+                          <svg class="qr-swatch" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="3.5" width="22" height="4.4"/><rect x="1" y="9.8" width="22" height="4.4"/><rect x="1" y="16.1" width="22" height="4.4"/></svg>
+                          <span>Horizontal bars</span>
+                        </button>
+                        <button class="qr-pattern" type="button" data-qr-pattern="vertical-bars" aria-pressed="false">
+                          <svg class="qr-swatch" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="1" width="4.4" height="22"/><rect x="9.8" y="1" width="4.4" height="22"/><rect x="16.1" y="1" width="4.4" height="22"/></svg>
+                          <span>Vertical bars</span>
+                        </button>
+                        <button class="qr-pattern" type="button" data-qr-pattern="triangles" aria-pressed="false">
+                          <svg class="qr-swatch" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,2 10.5,9 1.5,9"/><polygon points="18,2 22.5,9 13.5,9"/><polygon points="12,12 16.5,19 7.5,19"/></svg>
+                          <span>Triangles</span>
+                        </button>
+                      </div>
+
+                      <h3>Eyes</h3>
+                      <div class="qr-choice-grid qr-eye-grid" id="qr-eye-grid" role="group" aria-label="Eye style">
+                        <button class="qr-choice is-active" type="button" data-qr-eye="square" aria-pressed="true">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="0"/><rect x="8" y="8" width="8" height="8" fill="#fff"/><rect x="10.5" y="10.5" width="3" height="3"/></svg>
+                          <span>Square</span>
+                        </button>
+                        <button class="qr-choice" type="button" data-qr-eye="rounded" aria-pressed="false">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><rect x="8" y="8" width="8" height="8" rx="2" fill="#fff"/><rect x="10.5" y="10.5" width="3" height="3" rx="1"/></svg>
+                          <span>Rounded</span>
+                        </button>
+                        <button class="qr-choice" type="button" data-qr-eye="circle" aria-pressed="false">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="#fff"/><circle cx="12" cy="12" r="2"/></svg>
+                          <span>Circle</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="qr-design-pane" data-qr-design-pane="frame" hidden>
+                      <h3>Frame</h3>
+                      <div class="qr-frame-grid" id="qr-frame-grid" role="group" aria-label="Frame style">
+                        <button class="qr-frame-choice is-active" type="button" data-qr-frame="none" aria-pressed="true">None</button>
+                        <button class="qr-frame-choice" type="button" data-qr-frame="simple" aria-pressed="false">Simple</button>
+                        <button class="qr-frame-choice" type="button" data-qr-frame="rounded" aria-pressed="false">Rounded</button>
+                        <button class="qr-frame-choice" type="button" data-qr-frame="double" aria-pressed="false">Double</button>
+                        <button class="qr-frame-choice" type="button" data-qr-frame="dashed" aria-pressed="false">Dashed</button>
+                        <button class="qr-frame-choice" type="button" data-qr-frame="dotted" aria-pressed="false">Dotted</button>
+                        <button class="qr-frame-choice" type="button" data-qr-frame="label" aria-pressed="false">Label</button>
+                        <button class="qr-frame-choice" type="button" data-qr-frame="circle" aria-pressed="false">Circle</button>
+                        <button class="qr-frame-choice" type="button" data-qr-frame="corners" aria-pressed="false">Corners</button>
+                      </div>
+                      <label class="qr-field" for="qr-frame-label" id="qr-frame-label-row" hidden>Frame label
+                        <input id="qr-frame-label" type="text" maxlength="32" value="SCAN ME">
+                      </label>
+                      <p class="hint">Frames add a quiet margin and draw in the module colour.</p>
+                    </div>
+
+                    <div class="qr-design-pane" data-qr-design-pane="logo" hidden>
+                      <h3>Built-in logos</h3>
+                      <div class="qr-logo-cats" id="qr-logo-cats" role="tablist" aria-label="Logo categories">
+                        <button class="qr-logo-cat is-active" type="button" role="tab"
+                                aria-selected="true" data-logo-cat="social">Social</button>
+                        <button class="qr-logo-cat" type="button" role="tab"
+                                aria-selected="false" data-logo-cat="messengers">Messengers</button>
+                        <button class="qr-logo-cat" type="button" role="tab"
+                                aria-selected="false" data-logo-cat="links">Links</button>
+                        <button class="qr-logo-cat" type="button" role="tab"
+                                aria-selected="false" data-logo-cat="utilities">Utilities</button>
+                      </div>
+
+                      <div class="qr-logo-grid" id="qr-logo-grid">
+                        <button class="qr-logo" type="button" data-logo="instagram" data-logo-cat="social" data-logo-label="Instagram" title="Instagram">
+                          <img src="/static/logos/instagram.png" alt="" loading="lazy"><span>Instagram</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="facebook" data-logo-cat="social" data-logo-label="Facebook" title="Facebook">
+                          <img src="/static/logos/facebook.png" alt="" loading="lazy"><span>Facebook</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="x" data-logo-cat="social" data-logo-label="X" title="X">
+                          <img src="/static/logos/x.png" alt="" loading="lazy"><span>X</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="tiktok" data-logo-cat="social" data-logo-label="TikTok" title="TikTok">
+                          <img src="/static/logos/tiktok.png" alt="" loading="lazy"><span>TikTok</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="youtube" data-logo-cat="social" data-logo-label="YouTube" title="YouTube">
+                          <img src="/static/logos/youtube.png" alt="" loading="lazy"><span>YouTube</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="twitch" data-logo-cat="social" data-logo-label="Twitch" title="Twitch">
+                          <img src="/static/logos/twitch.png" alt="" loading="lazy"><span>Twitch</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="linkedin" data-logo-cat="social" data-logo-label="LinkedIn" title="LinkedIn">
+                          <img src="/static/logos/linkedin.png" alt="" loading="lazy"><span>LinkedIn</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="pinterest" data-logo-cat="social" data-logo-label="Pinterest" title="Pinterest">
+                          <img src="/static/logos/pinterest.png" alt="" loading="lazy"><span>Pinterest</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="reddit" data-logo-cat="social" data-logo-label="Reddit" title="Reddit">
+                          <img src="/static/logos/reddit.png" alt="" loading="lazy"><span>Reddit</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="spotify" data-logo-cat="social" data-logo-label="Spotify" title="Spotify">
+                          <img src="/static/logos/spotify.png" alt="" loading="lazy"><span>Spotify</span>
+                        </button>
+
+                        <button class="qr-logo" type="button" data-logo="messenger" data-logo-cat="messengers" data-logo-label="Messenger" title="Messenger" hidden>
+                          <img src="/static/logos/messenger.png" alt="" loading="lazy"><span>Messenger</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="whatsapp" data-logo-cat="messengers" data-logo-label="WhatsApp" title="WhatsApp" hidden>
+                          <img src="/static/logos/whatsapp.png" alt="" loading="lazy"><span>WhatsApp</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="telegram" data-logo-cat="messengers" data-logo-label="Telegram" title="Telegram" hidden>
+                          <img src="/static/logos/telegram.png" alt="" loading="lazy"><span>Telegram</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="discord" data-logo-cat="messengers" data-logo-label="Discord" title="Discord" hidden>
+                          <img src="/static/logos/discord.png" alt="" loading="lazy"><span>Discord</span>
+                        </button>
+
+                        <button class="qr-logo" type="button" data-logo="github" data-logo-cat="links" data-logo-label="GitHub" title="GitHub" hidden>
+                          <img src="/static/logos/github.png" alt="" loading="lazy"><span>GitHub</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="googleclassroom" data-logo-cat="links" data-logo-label="Google Classroom" title="Google Classroom" hidden>
+                          <img src="/static/logos/googleclassroom.png" alt="" loading="lazy"><span>Classroom</span>
+                        </button>
+
+                        <button class="qr-logo" type="button" data-logo="website" data-logo-cat="utilities" data-logo-label="Website" title="Website" hidden>
+                          <img src="/static/logos/website.png" alt="" loading="lazy"><span>Website</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="email" data-logo-cat="utilities" data-logo-label="Email" title="Email" hidden>
+                          <img src="/static/logos/email.png" alt="" loading="lazy"><span>Email</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="phone" data-logo-cat="utilities" data-logo-label="Phone" title="Phone" hidden>
+                          <img src="/static/logos/phone.png" alt="" loading="lazy"><span>Phone</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="sms" data-logo-cat="utilities" data-logo-label="SMS" title="SMS" hidden>
+                          <img src="/static/logos/sms.png" alt="" loading="lazy"><span>SMS</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="wifi" data-logo-cat="utilities" data-logo-label="WiFi" title="WiFi" hidden>
+                          <img src="/static/logos/wifi.png" alt="" loading="lazy"><span>WiFi</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="location" data-logo-cat="utilities" data-logo-label="Location" title="Location" hidden>
+                          <img src="/static/logos/location.png" alt="" loading="lazy"><span>Location</span>
+                        </button>
+                        <button class="qr-logo" type="button" data-logo="event" data-logo-cat="utilities" data-logo-label="Event" title="Event" hidden>
+                          <img src="/static/logos/event.png" alt="" loading="lazy"><span>Event</span>
+                        </button>
+                      </div>
+
+                      <div class="qr-logo-selected" id="qr-logo-selected" hidden>
+                        <img id="qr-logo-preview" alt="" width="52" height="52">
+                        <div>
+                          <strong id="qr-logo-name">Logo</strong>
+                          <span id="qr-logo-size"></span>
+                        </div>
+                        <button class="btn ghost small" id="qr-logo-clear" type="button">Remove</button>
+                      </div>
+
+                      <div class="qr-subsection">
+                        <label for="qr-logo">Upload your own <span class="optional">(PNG or JPEG)</span></label>
+                        <div class="file-row">
+                          <input id="qr-logo" type="file" accept="image/png,image/jpeg">
+                        </div>
+                        <p class="hint" id="qr-logo-hint">A logo raises error correction to H automatically. Maximum 2&nbsp;MB.</p>
+                      </div>
+                    </div>
+
+                    <div class="qr-design-pane" data-qr-design-pane="colors" hidden>
+                      <h3>Colours</h3>
+                      <div class="qr-color-grid">
+                        <label for="qr-fill">Modules
+                          <span class="color-field">
+                            <input id="qr-fill" type="color" value="#000000">
+                            <span id="qr-fill-value">#000000</span>
+                          </span>
+                        </label>
+                        <label for="qr-back">Background
+                          <span class="color-field">
+                            <input id="qr-back" type="color" value="#ffffff">
+                            <span id="qr-back-value">#ffffff</span>
+                          </span>
+                        </label>
+                      </div>
+
+                      <label class="qr-field" for="qr-mask">Gradient style
+                        <select id="qr-mask">
+                          <option value="solid" selected>Solid</option>
+                          <option value="radial">Radial gradient</option>
+                          <option value="square">Square gradient</option>
+                          <option value="horizontal">Horizontal gradient</option>
+                          <option value="vertical">Vertical gradient</option>
+                          <option value="image">Image mask</option>
+                        </select>
+                      </label>
+
+                      <label class="qr-field" for="qr-accent" id="qr-accent-row" hidden>Gradient edge
+                        <span class="color-field">
+                          <input id="qr-accent" type="color" value="#000000">
+                          <span id="qr-accent-value">#000000</span>
+                        </span>
+                      </label>
+
+                      <p class="hint" id="qr-mask-hint" hidden>
+                        Gradients use the module colour as the centre and the edge colour as the outside.
+                      </p>
+
+                      <div class="qr-subsection" id="qr-mask-image-wrap" hidden>
+                        <label for="qr-mask-image">Colour mask image <span class="optional">(PNG or JPEG)</span></label>
+                        <div class="file-row">
+                          <input id="qr-mask-image" type="file" accept="image/png,image/jpeg">
+                          <button class="btn ghost small" id="qr-mask-image-clear" type="button" hidden>Remove</button>
+                        </div>
+                        <p class="hint">Modules take their colours from this image. Maximum 2&nbsp;MB.</p>
+                      </div>
+
+                      <h3>Advanced</h3>
+                      <div class="qr-two-col">
+                        <label class="qr-field" for="qr-ec">Error correction
+                          <select id="qr-ec">
+                            <option value="L">L · 7%</option>
+                            <option value="M" selected>M · 15%</option>
+                            <option value="Q">Q · 25%</option>
+                            <option value="H">H · 30%</option>
+                          </select>
+                        </label>
+                        <label class="qr-field" for="qr-box">Box size
+                          <input id="qr-box" type="number" min="2" max="40" step="1" value="12">
+                        </label>
+                      </div>
+                      <label class="qr-field" for="qr-border">Quiet border
+                        <input id="qr-border" type="number" min="0" max="20" step="1" value="2">
+                      </label>
+                      <p class="hint">Higher error correction survives more damage. A larger box size gives a sharper download.</p>
+                    </div>
+                  </div>
+                </aside>
+
+                <aside class="qr-preview" aria-label="QR preview">
+                  <div class="pane-head">
+                    <h2>Preview</h2>
+                    <span class="badge" id="qr-badge">ready</span>
+                  </div>
+
+                  <div class="qr-preview-body">
+                    <div class="qr-frame" id="qr-frame">
+                      <img id="qr-image" alt="QR code preview" hidden>
+                      <div class="qr-placeholder" id="qr-placeholder">
+                        <img class="qr-placeholder-art" src="/static/icons/your-qr-code-appears-here.png"
+                             alt="" width="512" height="512">
+                        <strong>Your QR code appears here</strong>
+                        <span>Enter content to start.</span>
+                      </div>
+                    </div>
+
+                    <div class="qr-preview-tools">
+                      <span class="qr-contrast" id="qr-contrast" hidden title="Contrast between modules and background">
+                        <span class="qr-contrast-dot" aria-hidden="true"></span>
+                        <span id="qr-contrast-text">Contrast · good</span>
+                      </span>
+                    </div>
+
+                    <p class="qr-encoded-text" id="qr-encoded-text" hidden></p>
+
+                    <div class="qr-downloads">
+                      <label class="qr-format" for="qr-format">
+                        <span class="optional">Format</span>
+                        <select id="qr-format">
+                          <option value="png" selected>PNG</option>
+                          <option value="jpeg">JPEG</option>
+                          <option value="svg">SVG</option>
+                        </select>
+                      </label>
+                      <button class="btn qr-download-btn" id="qr-download" type="button"
+                              data-qr-download="png">Download</button>
+                    </div>
+
+                    <p class="hint qr-tip">
+                      Links beginning with <code>https://</code> open in the scanner's browser.
+                      A <strong>URL</strong> entry adds <code>https://</code> automatically when the scheme is missing.
+                    </p>
+                  </div>
+                </aside>
+              </form>
+            </div>
+
+            <dialog class="qr-more-dialog" id="qr-more-dialog" aria-labelledby="qr-more-title">
+              <div class="qr-more-head">
+                <h2 id="qr-more-title">More content</h2>
+                <button class="icon-btn" id="qr-more-close" type="button" aria-label="Close">✕</button>
+              </div>
+              <p class="dialog-text">Pick a content type for your QR code.</p>
+              <div class="qr-more-grid" id="qr-more-grid">
+                <button class="qr-more-card" type="button" data-qr-content="url">
+                  <span class="qr-more-icon" aria-hidden="true">↗</span><span>URL</span>
+                </button>
+                <button class="qr-more-card" type="button" data-qr-content="text">
+                  <span class="qr-more-icon" aria-hidden="true">≡</span><span>Text</span>
+                </button>
+                <button class="qr-more-card" type="button" data-qr-content="email">
+                  <span class="qr-more-icon" aria-hidden="true">✉</span><span>Email</span>
+                </button>
+                <button class="qr-more-card" type="button" data-qr-content="phone">
+                  <span class="qr-more-icon" aria-hidden="true">☎</span><span>Phone</span>
+                </button>
+                <button class="qr-more-card" type="button" data-qr-content="wifi">
+                  <span class="qr-more-icon" aria-hidden="true">≈</span><span>WiFi</span>
+                </button>
+                <button class="qr-more-card" type="button" data-qr-content="sms">
+                  <span class="qr-more-icon" aria-hidden="true">✉</span><span>SMS</span>
+                </button>
+                <button class="qr-more-card" type="button" data-qr-content="location">
+                  <span class="qr-more-icon" aria-hidden="true">◉</span><span>Location</span>
+                </button>
+                <button class="qr-more-card" type="button" data-qr-content="event">
+                  <span class="qr-more-icon" aria-hidden="true">▦</span><span>Event</span>
+                </button>
+              </div>
+            </dialog>
+
+            <div class="qr-pane" id="qr-pane-scanner" hidden>
+              <div class="scan-workspace">
+                <section class="qr-panel" aria-label="Scan an image">
+                  <div class="pane-head">
+                    <h2>Scan image</h2>
+                    <span class="badge">local</span>
+                  </div>
+
+                  <div class="scan-body">
+                    <div class="scan-drop" id="scan-drop">
+                      <img class="scan-drop-art" src="/static/icons/drop-qr-image-here.png"
+                           alt="" width="512" height="512">
+                      <strong>Drop a QR image here</strong>
+                      <span class="hint">PNG, JPEG, WebP or GIF · decoded in your browser</span>
+                      <button class="btn" id="scan-pick" type="button">Scan Image</button>
+                      <input id="scan-file" type="file"
+                             accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+                    </div>
+
+                    <div class="scan-preview" id="scan-preview" hidden>
+                      <img id="scan-preview-image" alt="Selected scan image">
+                      <div class="scan-preview-meta">
+                        <strong id="scan-filename"></strong>
+                        <span id="scan-filesize"></span>
+                      </div>
+                    </div>
+
+                    <p class="scan-status" id="scan-status" role="status" hidden></p>
+
+                    <p class="hint">
+                      Tip: paste an image with <kbd>Ctrl</kbd>+<kbd>V</kbd>, or use a screenshot with a
+                      clear, unrotated code. Nothing is uploaded.
+                    </p>
+                  </div>
+                </section>
+
+                <section class="qr-panel scan-results" aria-label="Scan results">
+                  <div class="pane-head">
+                    <h2>Scan results</h2>
+                    <span class="badge" id="scan-count">0</span>
+                    <button class="btn ghost small scan-clear" id="scan-clear" type="button" hidden>Clear history</button>
+                  </div>
+
+                  <div class="scan-results-body">
+                    <article class="scan-latest" id="scan-latest" hidden>
+                      <div class="scan-latest-head">
+                        <span class="scan-kind" id="scan-latest-kind">text</span>
+                        <span class="scan-time" id="scan-latest-time"></span>
+                      </div>
+                      <p class="scan-text" id="scan-latest-text"></p>
+                      <div class="scan-latest-actions">
+                        <button class="btn ghost small" id="scan-copy" type="button">Copy</button>
+                        <a class="btn ghost small" id="scan-open" href="#" target="_blank"
+                           rel="noopener noreferrer" hidden>Open link</a>
+                      </div>
+                    </article>
+
+                    <div class="scan-empty" id="scan-empty">
+                      <span class="icon icon-scan scan-empty-icon" aria-hidden="true"></span>
+                      <strong>No scans yet</strong>
+                      <span>Upload an image to see what it contains.</span>
+                    </div>
+
+                    <h3 class="scan-history-title" id="scan-history-title" hidden>Earlier scans</h3>
+                    <ul class="scan-history" id="scan-history"></ul>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <section class="view" id="view-zip" aria-label="ZipIt" hidden>
+          <div class="zip-shell">
+            <div class="zip-tabs" role="tablist" aria-label="ZipIt">
+              <button class="zip-tab is-active" id="zip-pane-create-btn" type="button"
+                      data-zip-pane="create" role="tab" aria-selected="true">
+                <span class="icon icon-zip" aria-hidden="true"></span>
+                <span>Create archive</span>
+              </button>
+              <button class="zip-tab" id="zip-pane-extract-btn" type="button"
+                      data-zip-pane="extract" role="tab" aria-selected="false">
+                <span class="icon icon-unzip" aria-hidden="true"></span>
+                <span>Open archive</span>
+              </button>
+            </div>
+
+            <div class="zip-pane" id="zip-pane-create">
+              <div class="zip-workspace zip-create-workspace">
+                <section class="zip-panel zip-source-panel" aria-label="Files to archive">
+                  <div class="pane-head">
+                    <h2>Files</h2>
+                    <span class="badge" id="zip-file-count">0</span>
+                    <button class="btn ghost small zip-clear-btn" id="zip-clear-files"
+                            type="button" hidden>Clear all</button>
+                  </div>
+
+                  <div class="zip-source-body">
+                    <div class="zip-drop" id="zip-drop">
+                      <img class="zip-drop-art" src="/static/icons/compression.png"
+                           alt="" width="512" height="512">
+                      <strong>Drop files or folders here</strong>
+                      <span class="hint">Everything stays on this device</span>
+                      <div class="zip-drop-actions">
+                        <button class="btn" id="zip-add-files" type="button">Add files</button>
+                        <button class="btn ghost" id="zip-add-folder" type="button">Add folder</button>
+                      </div>
+                      <input id="zip-file-input" type="file" multiple hidden>
+                      <input id="zip-folder-input" type="file" webkitdirectory multiple hidden>
+                    </div>
+
+                    <div class="zip-file-empty" id="zip-file-empty">
+                      <strong>Nothing queued yet</strong>
+                      <span>Add the files you want to pack. Folder paths are preserved.</span>
+                    </div>
+                    <ul class="zip-file-list" id="zip-file-list" hidden></ul>
+                  </div>
+                </section>
+
+                <aside class="zip-panel zip-config-panel" aria-label="Archive settings">
+                  <div class="pane-head">
+                    <h2>Archive</h2>
+                    <span class="badge" id="zip-config-badge">ready</span>
+                  </div>
+
+                  <div class="zip-config-body">
+                    <label class="zip-field" for="zip-name">Archive name
+                      <input id="zip-name" type="text" value="archive.zip" maxlength="180"
+                             spellcheck="false" autocomplete="off">
+                    </label>
+
+                    <div class="zip-two-col">
+                      <label class="zip-field" for="zip-format">Format
+                        <select id="zip-format">
+                          <option value="zip" selected>ZIP</option>
+                          <option value="tar">TAR</option>
+                          <option value="tar.gz">TAR.GZ</option>
+                          <option value="jar">JAR</option>
+                          <option value="war">WAR</option>
+                          <option value="7z">7Z</option>
+                        </select>
+                      </label>
+                      <label class="zip-field" for="zip-level">Compression
+                        <select id="zip-level">
+                          <option value="0">Store</option>
+                          <option value="1">Fast</option>
+                          <option value="6" selected>Balanced</option>
+                          <option value="9">Maximum</option>
+                        </select>
+                      </label>
+                    </div>
+
+                    <label class="zip-check" for="zip-keep-empty">
+                      <input id="zip-keep-empty" type="checkbox" checked>
+                      <span>Include folder entries</span>
+                    </label>
+
+                    <dl class="zip-summary" id="zip-summary">
+                      <div><dt>Files</dt><dd id="zip-summary-files">0</dd></div>
+                      <div><dt>Original size</dt><dd id="zip-summary-size">0 B</dd></div>
+                      <div><dt>Folders</dt><dd id="zip-summary-folders">0</dd></div>
+                      <div><dt>Output</dt><dd id="zip-summary-format">ZIP</dd></div>
+                    </dl>
+
+                    <p class="hint" id="zip-create-hint">
+                      Compression happens in your browser. Large archives can take a moment.
+                    </p>
+
+                    <button class="btn zip-create-btn" id="zip-create" type="button">
+                      Create archive
+                    </button>
+                    <p class="zip-status" id="zip-create-status" role="status" hidden></p>
+                  </div>
+                </aside>
+              </div>
+            </div>
+
+            <div class="zip-pane" id="zip-pane-extract" hidden>
+              <div class="zip-workspace zip-extract-workspace">
+                <section class="zip-panel zip-open-panel" aria-label="Open archive">
+                  <div class="pane-head">
+                    <h2>Archive</h2>
+                    <span class="badge" id="zip-open-badge">none</span>
+                  </div>
+
+                  <div class="zip-open-body">
+                    <div class="zip-open-drop" id="zip-open-drop">
+                      <img class="zip-open-art" src="/static/icons/drag-and-drop.png"
+                           alt="" width="512" height="512">
+                      <strong>Drop an archive here</strong>
+                      <button class="btn" id="zip-open-pick" type="button">Open archive</button>
+                      <input id="zip-open-input" type="file"
+                             accept=".zip,.tar,.tar.gz,.tgz,.gz,.jar,.war,.7z,application/zip,application/gzip,application/x-tar,application/java-archive,application/x-7z-compressed"
+                             hidden>
+                    </div>
+
+                    <div class="zip-archive-summary" id="zip-archive-summary" hidden>
+                      <div class="zip-archive-head">
+                        <strong id="zip-archive-name">archive.zip</strong>
+                        <span class="zip-format-pill" id="zip-archive-format">ZIP</span>
+                      </div>
+                      <dl class="zip-archive-stats">
+                        <div><dt>Packed</dt><dd id="zip-archive-size">0 B</dd></div>
+                        <div><dt>Unpacked</dt><dd id="zip-archive-total">0 B</dd></div>
+                        <div><dt>Ratio</dt><dd id="zip-archive-ratio">—</dd></div>
+                        <div><dt>Files</dt><dd id="zip-archive-files">0</dd></div>
+                      </dl>
+                      <div class="zip-archive-actions">
+                        <button class="btn ghost small" id="zip-open-clear" type="button">
+                          Close archive
+                        </button>
+                      </div>
+                    </div>
+
+                    <p class="zip-status" id="zip-open-status" role="status" hidden></p>
+                    <p class="hint zip-open-note">
+                      Contents are unpacked locally. Password-protected ZIP and 7Z archives are
+                      not supported in this browser build.
+                    </p>
+                  </div>
+                </section>
+
+                <section class="zip-panel zip-entry-panel" aria-label="Archive contents">
+                  <div class="pane-head">
+                    <h2>Contents</h2>
+                    <span class="badge" id="zip-entry-count">0</span>
+                  </div>
+
+                  <div class="zip-entry-toolbar">
+                    <input id="zip-search" type="search" placeholder="Filter files…"
+                           aria-label="Filter archive contents" spellcheck="false" disabled>
+                    <button class="btn ghost small" id="zip-extract-all" type="button" disabled>
+                      Extract all
+                    </button>
+                  </div>
+
+                  <div class="zip-entry-body">
+                    <div class="zip-entry-empty" id="zip-entry-empty">
+                      <img src="/static/icons/folder.png" alt="" width="512" height="512">
+                      <strong>No archive open</strong>
+                      <span>Open an archive to browse and extract its contents.</span>
+                    </div>
+                    <ul class="zip-entry-list" id="zip-entry-list" hidden></ul>
+                  </div>
+                </section>
+
+                <aside class="zip-panel zip-preview-panel" aria-label="File preview">
+                  <div class="pane-head">
+                    <h2>Preview</h2>
+                    <span class="badge" id="zip-preview-badge">—</span>
+                  </div>
+
+                  <div class="zip-preview-body">
+                    <div class="zip-preview-empty" id="zip-preview-empty">
+                      <img src="/static/icons/Zfolder.png" alt="" width="512" height="512">
+                      <strong>Select a file</strong>
+                      <span>Images and text files preview without leaving the archive.</span>
+                    </div>
+
+                    <div class="zip-preview-content" id="zip-preview-content" hidden>
+                      <div class="zip-preview-stage">
+                        <img id="zip-preview-image" alt="" hidden>
+                        <pre id="zip-preview-text" hidden></pre>
+                        <audio id="zip-preview-audio" controls hidden></audio>
+                        <span class="zip-preview-glyph" id="zip-preview-glyph" hidden>FILE</span>
+                      </div>
+                      <div class="zip-preview-meta">
+                        <strong id="zip-preview-name"></strong>
+                        <span id="zip-preview-path"></span>
+                        <dl class="zip-preview-stats">
+                          <div><dt>Size</dt><dd id="zip-preview-size">—</dd></div>
+                          <div><dt>Type</dt><dd id="zip-preview-type">—</dd></div>
+                        </dl>
+                      </div>
+                      <button class="btn zip-preview-save" id="zip-preview-save" type="button">
+                        Download file
+                      </button>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-vault" aria-label="Password Vault" hidden>
+          <div class="vault-workspace">
+            <section class="qr-panel vault-lock-panel" id="vault-lock-panel"
+                     aria-label="Password Vault">
+              <div class="vault-lock-art">
+                <img src="/static/icons/encryption.png" alt="" width="104" height="104">
+              </div>
+              <h2 id="vault-lock-title">Password Vault</h2>
+              <p class="vault-lock-copy" id="vault-lock-copy">
+                Create a master password to start an encrypted local vault.
+              </p>
+
+              <form class="vault-auth-form" id="vault-auth-form" autocomplete="off">
+                <label for="vault-master" id="vault-master-label">Master password</label>
+                <input id="vault-master" type="password" name="master"
+                       placeholder="At least 8 characters" autocomplete="new-password"
+                       spellcheck="false" required>
+                <label for="vault-master-confirm" id="vault-master-confirm-label"
+                       hidden>Confirm master password</label>
+                <input id="vault-master-confirm" type="password" name="confirm"
+                       placeholder="Repeat the master password" autocomplete="new-password"
+                       spellcheck="false" hidden>
+                <button class="btn vault-auth-submit" id="vault-auth-submit" type="submit">
+                  Create vault
+                </button>
+              </form>
+
+              <button class="vault-link" id="vault-recovery-toggle" type="button" hidden>
+                Forgot master password? Use a recovery key
+              </button>
+
+              <form class="vault-auth-form vault-recovery-form" id="vault-recovery-form"
+                    autocomplete="off" hidden>
+                <label for="vault-recovery-code">Recovery key</label>
+                <input id="vault-recovery-code" type="text" name="recovery"
+                       placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+                       autocomplete="off" spellcheck="false">
+                <label for="vault-recovery-master">New master password</label>
+                <input id="vault-recovery-master" type="password" name="new_master"
+                       placeholder="At least 8 characters" autocomplete="new-password"
+                       spellcheck="false">
+                <label for="vault-recovery-confirm">Confirm new master password</label>
+                <input id="vault-recovery-confirm" type="password" name="new_confirm"
+                       placeholder="Repeat the new master password" autocomplete="new-password"
+                       spellcheck="false">
+                <div class="vault-recovery-actions">
+                  <button class="btn ghost" id="vault-recovery-cancel" type="button">Cancel</button>
+                  <button class="btn" id="vault-recovery-submit" type="submit">Recover vault</button>
+                </div>
+              </form>
+
+              <p class="vault-note" id="vault-note">
+                AES-256-GCM encryption · scrypt key derivation · stored only on this device.
+                Keep the recovery key somewhere safe; it is the only way back in if you
+                forget the master password.
+              </p>
+              <p class="vault-crypto-warning" id="vault-crypto-warning" hidden>
+                Password encryption needs the <code>cryptography</code> package.
+                Install it with <code>python3 -m pip install -r requirements.txt</code>.
+              </p>
+            </section>
+
+            <section class="qr-panel vault-generator-panel" id="vault-generator-panel" hidden
+                     aria-label="Generate a password">
+              <div class="pane-head">
+                <h2>Generate</h2>
+                <span class="badge" id="vault-strength-badge">—</span>
+              </div>
+
+              <div class="vault-generator-body">
+                <label class="vault-field" for="vault-label">
+                  <span>Username or label</span>
+                  <input id="vault-label" type="text" maxlength="200"
+                         placeholder="type here" autocomplete="off" spellcheck="false">
+                </label>
+
+                <label class="vault-field" for="vault-length">
+                  <span>Length <strong id="vault-length-value">16</strong></span>
+                  <input id="vault-length" type="range" min="8" max="64" value="16"
+                         step="1" aria-label="Password length">
+                </label>
+
+                <div class="vault-charsets" role="group" aria-label="Character sets">
+                  <label class="vault-check"><input id="vault-upper" type="checkbox" checked> A–Z</label>
+                  <label class="vault-check"><input id="vault-lower" type="checkbox" checked> a–z</label>
+                  <label class="vault-check"><input id="vault-digits" type="checkbox" checked> 0–9</label>
+                  <label class="vault-check"><input id="vault-symbols" type="checkbox" checked> symbols</label>
+                </div>
+
+                <div class="vault-result" id="vault-result">
+                  <code class="vault-result-password" id="vault-result-password">Click generate to create a password</code>
+                  <div class="vault-result-actions">
+                    <button class="btn ghost small" id="vault-copy-btn" type="button" disabled>Copy</button>
+                    <button class="btn small" id="vault-save-btn" type="button" disabled>Save to vault</button>
+                  </div>
+                </div>
+
+                <button class="btn vault-generate-btn" id="vault-generate-btn" type="button">
+                  Generate password
+                </button>
+              </div>
+            </section>
+
+            <section class="qr-panel vault-list-panel" id="vault-list-panel" hidden
+                     aria-label="Saved passwords">
+              <div class="pane-head">
+                <h2>Saved passwords</h2>
+                <span class="badge" id="vault-count">0</span>
+                <div class="vault-head-actions">
+                  <button class="btn ghost small" id="vault-recovery-setup" type="button" hidden>
+                    Set up recovery
+                  </button>
+                  <button class="btn ghost small vault-lock-btn" id="vault-lock-btn" type="button">
+                    Lock
+                  </button>
+                </div>
+              </div>
+
+              <div class="vault-toolbar">
+                <span class="vault-toolbar-note">Password list</span>
+                <div class="vault-toolbar-actions">
+                  <button class="btn ghost small danger-text" id="vault-delete-all" type="button" disabled>
+                    Delete all
+                  </button>
+                </div>
+              </div>
+
+              <div class="vault-list-body">
+                <div class="vault-empty" id="vault-empty">
+                  <img src="/static/icons/password.png" alt="" width="64" height="64">
+                  <strong>No saved passwords</strong>
+                  <span>Generate a password and save it with a username to see it here.</span>
+                </div>
+                <ul class="vault-entries" id="vault-entries"></ul>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer" id="footer" aria-live="polite" hidden>
+        <span class="status-line" id="status-line"></span>
+      </footer>
+    </div>
+  </div>
+
+  <dialog id="new-dialog">
+    <form id="new-form">
+      <h2>New inbox</h2>
+      <p class="dialog-text">Choose a provider to create a random address.</p>
+      <label for="new-provider">Provider</label>
+      <select id="new-provider" name="provider">
+        <option value="mail.tm">mail.tm</option>
+        <option value="catchmail">Catchmail</option>
+        <option value="grabmail">GrabMail</option>
+        <option value="guerrillamail">Guerrilla Mail</option>
+      </select>
+      <div class="dialog-actions">
+        <button class="btn ghost" id="cancel-new" type="button">Cancel</button>
+        <button class="btn" id="create-new" type="submit">Create inbox</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">TWB-TempMail</h2>
+      <p class="dialog-text" id="confirm-message"></p>
+      <div class="dialog-actions">
+        <button class="btn ghost" id="confirm-cancel" value="cancel" type="submit">Cancel</button>
+        <button class="btn danger" id="confirm-ok" value="confirm" type="submit">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="recovery-dialog" class="confirm-dialog recovery-dialog"
+          aria-labelledby="recovery-title">
+    <form method="dialog">
+      <h2 id="recovery-title">Save your recovery key</h2>
+      <p class="dialog-text">
+        This key can unlock the vault and replace a forgotten master password.
+        It is shown only once, so store it somewhere safe.
+      </p>
+      <code class="recovery-code" id="recovery-code"></code>
+      <label class="recovery-ack">
+        <input id="recovery-ack" type="checkbox">
+        <span>I have saved this recovery key</span>
+      </label>
+      <div class="recovery-dialog-actions">
+        <button class="btn ghost" id="recovery-copy" type="button">Copy key</button>
+        <button class="btn" id="recovery-done" value="done" type="submit" disabled>Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="context-menu" id="message-menu" role="menu" aria-label="Email actions" hidden>
+    <button type="button" role="menuitem" data-menu-action="open">Open</button>
+    <button type="button" role="menuitem" class="danger" data-menu-action="delete">Delete email</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/vendor/jsQR.min.js"></script>
+  <script src="/static/vendor/fflate.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

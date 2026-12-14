@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thewholebit"
+version = "1.0.0"
+description = "The Whole Bit: disposable inboxes, styled QR codes, a local QR scanner, a browser archive studio and an encrypted password vault"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["qrcode>=8,<9", "cryptography>=42"]
+
+[project.optional-dependencies]
+png = ["pillow>=9"]
+
+[project.scripts]
+thewholebit = "thewholebit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["thewholebit*"]
+
+[tool.setuptools.package-data]
+thewholebit = ["static/*", "static/icons/*", "static/logos/*", "static/vendor/*"]
