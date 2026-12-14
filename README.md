@@ -145,10 +145,23 @@ private virtual environment and install the app's Python dependencies
 engines are already bundled, so no other language, database, Node.js or build
 tool is required.
 
+### Get the code
+
+Clone the repository:
+
+```bash
+git clone https://github.com/semiidayoimnida-ux/thewholebit.git
+```
+
+If Git is not installed, open
+<https://github.com/semiidayoimnida-ux/thewholebit>, choose **Code → Download
+ZIP**, and extract the folder. Use the extracted folder in place of
+`thewholebit` in the steps below.
+
 ### macOS
 
 ```bash
-cd /path/to/thewholebit
+cd thewholebit
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -159,7 +172,7 @@ python -m thewholebit ui
 ### Windows (PowerShell)
 
 ```powershell
-cd C:\path\to\thewholebit
+cd thewholebit
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -180,7 +193,7 @@ Command Prompt users can run `.venv\Scripts\activate.bat` instead. Use `py` or
 ### Linux
 
 ```bash
-cd /path/to/thewholebit
+cd thewholebit
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
