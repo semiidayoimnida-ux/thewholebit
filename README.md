@@ -145,6 +145,70 @@ private virtual environment and install the app's Python dependencies
 engines are already bundled, so no other language, database, Node.js or build
 tool is required.
 
+### No Git installed?
+
+Git is only needed to clone the repository and pull updates. If you would rather
+not install it, skip this section and use the **Download ZIP** option in
+[Get the code](#get-the-code).
+
+**Windows**
+
+1. Open <https://git-scm.com/download/win> and run the installer.
+2. Keep the default options. In particular, leave **Git from the command line
+   and also from 3rd-party software** selected so the `git` command is added to
+   your PATH.
+3. Open a new PowerShell window (the PATH change does not affect PowerShell
+   windows that were already open) and confirm:
+
+   ```powershell
+   git --version
+   ```
+
+**macOS**
+
+The simplest route is Apple's command line tools, which include Git:
+
+```bash
+xcode-select --install
+```
+
+If you already use Homebrew, you can install the latest release instead:
+
+```bash
+brew install git
+```
+
+Then confirm:
+
+```bash
+git --version
+```
+
+**Linux**
+
+Use your distribution's package manager:
+
+```bash
+# Debian / Ubuntu
+sudo apt update
+sudo apt install git
+
+# Fedora
+sudo dnf install git
+
+# Arch
+sudo pacman -S git
+```
+
+Then confirm:
+
+```bash
+git --version
+```
+
+Once `git --version` prints a version number, continue with **Get the code**
+below.
+
 ### Get the code
 
 Clone the repository:
