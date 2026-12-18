@@ -67,7 +67,7 @@ const state = {
 // ------------------------------------------------------------------- theme
 
 const THEME_KEY = 'twb-theme';
-
+ 
 function applyTheme(theme) {
   const next = theme === 'light' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;

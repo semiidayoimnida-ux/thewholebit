@@ -676,7 +676,8 @@ class CatchmailClient(JsonClient):
         ) or {}
         if not isinstance(data, dict):
             raise MailApiError("The mail service returned an unexpected message.", status=502)
-        body = data.get("body") if isinstance(data.get("body"), dict) else {}
+        raw_body = data.get("body")
+        body = raw_body if isinstance(raw_body, dict) else {}
         attachments = []
         for item in data.get("attachments") or []:
             if not isinstance(item, dict):

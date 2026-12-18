@@ -110,7 +110,7 @@
 [hidden] { display: none !important; }
 
 /* Reference artwork is a black glyph on transparency. Masking it with the
-   current text colour keeps the same shapes in every state. */
+   current text color keeps the same shapes in every state. */
 .icon {
   display: inline-block;
   flex: none;
@@ -861,7 +861,7 @@ dialog input, dialog select { width: 100%; max-width: none; }
 
 .qr-content-body .optional,
 .qr-design-body .optional { text-transform: none; letter-spacing: 0; color: var(--faint); }
-
+ 
 .qr-workspace input[type="text"],
 .qr-workspace input[type="url"],
 .qr-workspace input[type="email"],
@@ -961,7 +961,6 @@ dialog input, dialog select { width: 100%; max-width: none; }
   color: var(--accent-ink);
 }
 
-/* The eye preview uses a white hole, so give it a dark plate. */
 .qr-eye-grid .qr-choice svg { background: var(--panel-2); border-radius: 5px; }
 
 .qr-pattern-grid {

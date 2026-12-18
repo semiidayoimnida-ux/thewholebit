@@ -87,6 +87,7 @@ def _unb64(value: Any, label: str) -> bytes:
 
 def _encrypt(key: bytes, plaintext: bytes, aad: bytes) -> str:
     _require_crypto()
+    assert AESGCM is not None
     nonce = os.urandom(NONCE_BYTES)
     ciphertext = AESGCM(key).encrypt(nonce, plaintext, aad)
     return _b64(nonce + ciphertext)
@@ -99,6 +100,7 @@ def _decrypt(
     error: str = "Wrong master password, or the vault file is damaged.",
 ) -> bytes:
     _require_crypto()
+    assert AESGCM is not None
     raw = _unb64(encoded, "encrypted")
     if len(raw) <= NONCE_BYTES:
         raise VaultError("The vault file is damaged.")
